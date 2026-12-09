@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <!-- Legacy and SDK projects can share a source directory. Keep their NuGet
+         restore files separate, and calculate an absolute path per project. -->
+    <MSBuildProjectExtensionsPath>$(MSBuildProjectDirectory)\obj\WindowsFrameworkTests\$(MSBuildProjectName)\</MSBuildProjectExtensionsPath>
+  </PropertyGroup>
+</Project>
