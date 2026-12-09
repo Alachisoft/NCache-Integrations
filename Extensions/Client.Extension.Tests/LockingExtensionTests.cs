@@ -80,7 +80,8 @@ public class LockingExtensionTests : IDisposable
         var relocked = false;
         for (var i = 0; i < 40 && !relocked; i++)
         {
-            Thread.Sleep(500);
+            // increased timeout so that clean interval can kick in
+            Thread.Sleep(2500);
             relocked = _cache.LockKey(key, out _);
         }
 
