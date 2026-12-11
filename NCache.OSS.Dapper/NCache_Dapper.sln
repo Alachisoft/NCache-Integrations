@@ -5,7 +5,7 @@ VisualStudioVersion = 17.14.36811.4
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NCache_Dapper", "NCache_Dapper\NCache_Dapper.csproj", "{ED6FBE8B-ED5C-4147-B707-2437C218E9D3}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NCacheDapper_TestApp", "NCacheDapper_TestApp\NCacheDapper_TestApp.csproj", "{7A71ABC5-64D4-8460-4C1C-872054D80A6C}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NCache.Dapper.Tests", "NCache.Dapper.Tests\NCache.Dapper.Tests.csproj", "{7A71ABC5-64D4-8460-4C1C-872054D80A6C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

@@ -48,6 +48,8 @@ jobs:
             solution: FusionCache/Sample/NCache.FusionCache.Sample.slnx
           - name: Microsoft.Extensions.Caching.Distributed (.NET)
             solution: Microsoft.Extensions.Caching.Distributed/NCacheDistributedCache.Net.sln
+          - name: NCache.OSS.Dapper
+            solution: NCache.OSS.Dapper/NCache_Dapper.sln
           - name: NCache.OSS.DistributedLock
             solution: NCache.OSS.DistributedLock/DistributedLock.NCache.slnx
           - name: NCache.OSS.HangFire
