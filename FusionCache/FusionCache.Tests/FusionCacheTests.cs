@@ -1,7 +1,6 @@
 using Alachisoft.NCache.Caching.Distributed;
 using Alachisoft.NCache.Caching.Distributed.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 using NCache.ZiggyCreatures.FusionCache.Backplane;
 using NCache.ZiggyCreatures.FusionCache.Backplane.Configuration;
 using ZiggyCreatures.Caching.Fusion;
@@ -33,10 +32,13 @@ public class FusionCacheTests : IDisposable
         var services = new ServiceCollection();
 
         services.AddFusionCache()
-            .WithOptions(options => options.BackplaneChannelPrefix = _prefix)
+            .WithOptions(options => {
+                options.BackplaneChannelPrefix = _prefix;
+                options.WaitForInitialBackplaneSubscribe = true;
+                })
             .WithDefaultEntryOptions(options => options.SetDuration(TimeSpan.FromMinutes(5)))
             .WithSerializer(new FusionCacheSystemTextJsonSerializer())
-            .WithDistributedCache(new NCacheDistributedCache(Options.Create(new NCacheConfiguration { CacheName = CacheName })))
+            .WithDistributedCache(new NCacheDistributedCache(Microsoft.Extensions.Options.Options.Create(new NCacheConfiguration { CacheName = CacheName })))
             .WithBackplane(new NCacheBackplane(CacheName, new NCacheBackplaneOptions()));
 
         return services.BuildServiceProvider();
