@@ -72,9 +72,6 @@ jobs:
           - name: AspNet.SignalR
             solution: AspNet.SignalR/SIgnalR.NCache.sln
             msbuild: true
-          - name: Microsoft.Extensions.Caching.Distributed (.NET Framework)
-            solution: Microsoft.Extensions.Caching.Distributed/NCacheDistributedCache.sln
-            msbuild: true
           - name: SessionState (.NET Framework)
             solution: SessionState/SessionState.4x.Framework.sln
             msbuild: true
