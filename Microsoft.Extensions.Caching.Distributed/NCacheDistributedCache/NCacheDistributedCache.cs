@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Configuration.Provider;
 using System.Diagnostics;
 using Microsoft.Extensions.Caching.Distributed;
@@ -10,10 +10,12 @@ using Alachisoft.NCache.Client;
 using Alachisoft.NCache.Caching.Distributed.Configuration;
 using Microsoft.Extensions.Options;
 using System.Threading;
+using System.Buffers;
+using System.Runtime.InteropServices;
 
 namespace Alachisoft.NCache.Caching.Distributed
 {
-    public class NCacheDistributedCache : IDistributedCache, IDisposable
+    public class NCacheDistributedCache : IBufferDistributedCache,IDisposable
     {
         private ICache _cache;
         private static ILogger _logger;
@@ -131,6 +133,11 @@ namespace Alachisoft.NCache.Caching.Distributed
 
         public void Set(string key, byte[] value, DistributedCacheEntryOptions options)
         {
+            if (options == null)
+            {
+                throw new ArgumentNullException(nameof(options));
+            }
+
             try
             {
                 CheckAndInitializeCache();
@@ -138,11 +145,11 @@ namespace Alachisoft.NCache.Caching.Distributed
                 {
                     if (options.AbsoluteExpiration != null)
                     {
-                        LogDebug("Inserting against key [" + key + "] with absolute expiration: " +
-                                 options.AbsoluteExpiration.Value.DateTime);
-                        CacheItem cacheItem = new CacheItem(value);
+                        DateTime targetTime = options.AbsoluteExpiration.Value.UtcDateTime;
+                        LogDebug("Inserting against key [" + key + "] with absolute expiration (UTC): " +
+                                 targetTime);
 
-                        DateTime targetTime = options.AbsoluteExpiration.Value.DateTime;
+                        CacheItem cacheItem = new CacheItem(value);
 
                         // difference from now to target time
                         TimeSpan difference = targetTime - DateTime.UtcNow;
@@ -193,6 +200,10 @@ namespace Alachisoft.NCache.Caching.Distributed
 
         public Task SetAsync(string key, byte[] value, DistributedCacheEntryOptions options, CancellationToken token = default(CancellationToken))
         {
+            if (options == null)
+            {
+                throw new ArgumentNullException(nameof(options));
+            }
             return Task.Factory.StartNew(() => Set(key, value, options), token);
         }
 
@@ -214,6 +225,7 @@ namespace Alachisoft.NCache.Caching.Distributed
         {
             return Task.Factory.StartNew(() => Refresh(key), token);
         }
+
 
         public void Remove(string key)
         {
@@ -320,5 +332,65 @@ namespace Alachisoft.NCache.Caching.Distributed
         {
             _cache?.Dispose();
         }
+
+
+        #region IBufferDistributedCache
+
+        public bool TryGet(string key, IBufferWriter<byte> destination)
+        {
+            if (destination == null)
+                throw new ArgumentNullException(nameof(destination));
+
+            byte[] value = Get(key);
+            if (value == null)
+                return false;
+
+            destination.Write(value);
+            return true;
+        }
+
+        public ValueTask<bool> TryGetAsync(string key, IBufferWriter<byte> destination, CancellationToken token = default)
+        {
+            if (destination == null)
+                throw new ArgumentNullException(nameof(destination));
+
+            if (token.IsCancellationRequested)
+                return new ValueTask<bool>(Task.FromCanceled<bool>(token));
+
+            return new ValueTask<bool>(Task.Run(() => TryGet(key, destination), token));
+        }
+
+        public void Set(string key, ReadOnlySequence<byte> value, DistributedCacheEntryOptions options)
+        {
+            if (options == null)
+            {
+                throw new ArgumentNullException(nameof(options));
+            }
+            
+            if (value.IsSingleSegment &&
+                MemoryMarshal.TryGetArray(value.First, out ArraySegment<byte> segment) &&
+                segment.Array != null && segment.Offset == 0 &&
+                segment.Count == segment.Array.Length)
+            {
+                Set(key, segment.Array, options);
+                return;
+            }
+
+            Set(key, value.ToArray(), options);
+        }
+
+        public ValueTask SetAsync(string key, ReadOnlySequence<byte> value, DistributedCacheEntryOptions options, CancellationToken token = default)
+        {
+            if (options == null)
+            {
+                throw new ArgumentNullException(nameof(options));
+            }
+            if (token.IsCancellationRequested)
+                return new ValueTask(Task.FromCanceled(token));
+
+            return new ValueTask(Task.Run(() => Set(key, value, options), token));
+        }
+
+        #endregion
     }
 }
